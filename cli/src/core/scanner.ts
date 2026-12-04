@@ -76,7 +76,7 @@ async function isProjectRoot(dirPath: string): Promise<boolean> {
 /**
  * Check if a filename matches env file patterns
  */
-function isEnvFile(filename: string): boolean {
+export function isEnvFile(filename: string): boolean {
   return ENV_PATTERNS.some((pattern) => pattern.test(filename));
 }
 
