@@ -1,7 +1,7 @@
 import chalk from "chalk";
 import { loadConfig } from "../core/config.js";
 import { createApiClient } from "../core/api.js";
-import { scanDirectory, Project } from "../core/scanner.js";
+import { scanDirectory } from "../core/scanner.js";
 import {
   deriveKey,
   encryptBackup,
@@ -86,11 +86,8 @@ export async function backupCommand(options: BackupOptions): Promise<void> {
   logger.newline();
 
   // Display projects found
-  const projectsWithEnvs = projects.filter((p) => p.envs.length > 0);
-  const projectsWithoutEnvs = projects.filter((p) => p.envs.length === 0);
-
   for (const project of projects) {
-    logger.projectItem(project.name, project.envs.length, project.git);
+    logger.projectItem(project.name, project.envs.length);
   }
 
   logger.newline();
