@@ -23,25 +23,34 @@ Backup and restore `.env` files across machines using a cloud backend and recove
 
 ### Installation
 
+To use the published CLI:
+
+```bash
+npm install -g envii-cli
+```
+
+To develop locally:
+
 ```bash
 # Clone the repository
+git clone https://github.com/xt42io/envii.git
 cd envii
 
 # Install CLI dependencies
-cd envii-cli
+cd cli
 npm install
 npm run build
 npm link
 
-# Install API dependencies (in another terminal)
-cd envii-api
+# Install API dependencies (in another terminal, from the repo root)
+cd api
 npm install
 ```
 
 ### Start the API Server (Development)
 
 ```bash
-cd envii-api
+cd api
 npm run dev
 # Server runs on http://localhost:4400
 ```
@@ -143,19 +152,21 @@ Options:
 
 ```
 envii/
-├── envii-cli/           # CLI application
+├── cli/                 # CLI application
 │   ├── src/
 │   │   ├── commands/    # CLI commands
 │   │   ├── core/        # Core modules
 │   │   └── utils/       # Utility functions
 │   └── package.json
-├── envii-api/           # API server
+├── api/                 # API server
 │   ├── src/
 │   │   ├── routes/      # API routes
 │   │   ├── db/          # Database schema
 │   │   └── middleware/  # Auth middleware
 │   └── package.json
-└── spec.md              # Full specification
+└── web/                 # Landing page
+    ├── src/
+    └── package.json
 ```
 
 ## How It Works
@@ -369,24 +380,24 @@ Physical access to unlocked device
 ### Running Tests
 
 ```bash
-# CLI tests
-cd envii-cli
+# CLI tests (from the repo root)
+cd cli
 npm test
 
-# API tests
-cd envii-api
+# API tests (from the repo root)
+cd api
 npm test
 ````
 
 ### Building for Production
 
 ```bash
-# Build CLI
-cd envii-cli
+# Build CLI (from the repo root)
+cd cli
 npm run build
 
-# Build API
-cd envii-api
+# Build API (from the repo root)
+cd api
 npm run build
 ```
 
