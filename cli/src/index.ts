@@ -1,9 +1,15 @@
 #!/usr/bin/env node
+import { createRequire } from "module";
 import { Command } from "commander";
 import { initCommand } from "./commands/init.js";
 import { backupCommand } from "./commands/backup.js";
 import { restoreCommand } from "./commands/restore.js";
 import { listCommand } from "./commands/list.js";
+
+// Read the version from package.json (next to dist/ when installed) so it
+// can't drift from the published version.
+const require = createRequire(import.meta.url);
+const { version } = require("../package.json") as { version: string };
 
 const program = new Command();
 
@@ -12,7 +18,7 @@ program
   .description(
     "Backup and restore .env files across machines with recovery-phrase authentication",
   )
-  .version("0.0.2");
+  .version(version);
 
 program
   .command("init")
