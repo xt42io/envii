@@ -341,7 +341,7 @@ Query params:
 
 Response:
 
-````json
+```json
 {
   "events": [
     {
@@ -357,23 +357,24 @@ Response:
   ],
   "total": 100
 }
+```
 
 ## Security
 
 ### What's Protected
 
-Server never sees recovery phrase
-Server never sees plaintext .env contents
-Server never sees encryption keys
-All backups encrypted with AES-256-GCM
-Each backup has unique IV
-Authentication tags prevent tampering
+- Server never sees recovery phrase
+- Server never sees plaintext .env contents
+- Server never sees encryption keys
+- All backups encrypted with AES-256-GCM
+- Each backup has unique IV
+- Authentication tags prevent tampering
 
 ### What's NOT Protected
 
-Client-side malware
-Recovery phrase compromise
-Physical access to unlocked device
+- Client-side malware
+- Recovery phrase compromise
+- Physical access to unlocked device
 
 ## Development
 
@@ -387,7 +388,7 @@ npm test
 # API tests (from the repo root)
 cd api
 npm test
-````
+```
 
 ### Building for Production
 
