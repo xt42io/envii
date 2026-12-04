@@ -13,8 +13,8 @@ const AUTH_TAG_LENGTH = 16; // 128 bits
 const KEY_LENGTH = 32; // 256 bits
 const SALT_LENGTH = 32; // 256 bits
 
-// Argon2 alternative using PBKDF2 (Node.js native)
-// In production, use argon2 package for better security
+// Key derivation uses PBKDF2-SHA256 from Node's built-in crypto module.
+// Changing the KDF or its parameters would make existing backups undecryptable.
 const PBKDF2_ITERATIONS = 600000; // OWASP 2023 recommendation for SHA-256
 
 /**
