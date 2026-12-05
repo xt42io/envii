@@ -49,6 +49,7 @@ beforeAll(async () => {
   await writeFile("api/config/.env.test", "API_KEY=3\n");
   await writeFile("api/node_modules/dep/.env", "SKIP=1\n");
   await writeFile("api/dist/.env", "SKIP=1\n");
+  await writeFile("api/build/.env", "SKIP=1\n");
   await writeFile("api/.cache/.env", "SKIP=1\n");
   await writeFile("api/.envrc", "not an env file\n");
   await writeFile("api/env.example", "not an env file\n");

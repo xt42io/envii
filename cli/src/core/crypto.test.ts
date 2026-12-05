@@ -102,7 +102,9 @@ describe("encryptBackup and decryptBackup", () => {
   it("fails with the wrong key", async () => {
     const blob = await encryptBackup(BACKUP_JSON, testKey(), generateSalt());
 
-    await expect(decryptBackup(blob, testKey())).rejects.toThrow();
+    await expect(decryptBackup(blob, testKey())).rejects.toThrow(
+      "unable to authenticate data",
+    );
   });
 
   it.each([
@@ -115,7 +117,10 @@ describe("encryptBackup and decryptBackup", () => {
     const length = Buffer.from(blob, "base64").length;
     const tampered = flipByte(blob, offset < 0 ? length + offset : offset);
 
-    await expect(decryptBackup(tampered, key)).rejects.toThrow();
+    // GCM authentication failure, not some unrelated error.
+    await expect(decryptBackup(tampered, key)).rejects.toThrow(
+      "unable to authenticate data",
+    );
   });
 
   it("rejects a blob too short to hold an IV and auth tag", async () => {
