@@ -31,6 +31,7 @@ program
   .description("Restore all .env files to their projects")
   .option("--dev", "Use local API endpoint (http://localhost:4400)")
   .option("--force", "Overwrite existing .env files")
+  .option("--backup <id>", "Restore this backup instead of the latest (see `envii list`)")
   .action(restoreCommand);
 
 program

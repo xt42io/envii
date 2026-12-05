@@ -90,6 +90,30 @@ class ApiClient {
   }
 
   /**
+   * Get one backup by its ID (null if it doesn't exist in this vault)
+   */
+  async getBackup(id: string): Promise<LatestBackupResponse | null> {
+    const response = await fetch(
+      `${this.baseUrl}/backup/${encodeURIComponent(id)}`,
+      {
+        method: 'GET',
+        headers: this.getHeaders(),
+      }
+    );
+
+    if (response.status === 404) {
+      return null;
+    }
+
+    if (!response.ok) {
+      const error = await response.json() as ApiError;
+      throw new Error(error.error || `Failed to fetch backup: ${response.status}`);
+    }
+
+    return response.json() as Promise<LatestBackupResponse>;
+  }
+
+  /**
    * List all backups
    */
   async listBackups(limit = 10, offset = 0): Promise<BackupListResponse> {

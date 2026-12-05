@@ -119,13 +119,14 @@ Options:
 Restore all .env files to their projects.
 
 ```bash
-envii restore [--dev] [--force]
+envii restore [--dev] [--force] [--backup <id>]
 ```
 
 Options:
 
 - `--dev` - Use local API
 - `--force` - Overwrite existing .env files
+- `--backup <id>` - Restore this backup instead of the latest one. `envii list` shows the IDs.
 
 ### `envii list`
 

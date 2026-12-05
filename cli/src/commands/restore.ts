@@ -21,6 +21,7 @@ import { inputRecoveryPhrase } from "../utils/prompts.js";
 interface RestoreOptions {
   dev?: boolean;
   force?: boolean;
+  backup?: string;
 }
 
 interface BackupBlob {
@@ -70,17 +71,29 @@ export async function restoreCommand(options: RestoreOptions): Promise<void> {
   }
   verifySpinner.succeed("Recovery phrase verified");
 
-  // Download latest backup first (we need to extract the salt from it)
-  const downloadSpinner = logger.spinner("Downloading latest backup...");
+  // Download the backup first (we need to extract the salt from it)
+  const downloadSpinner = logger.spinner(
+    options.backup
+      ? `Downloading backup ${options.backup}...`
+      : "Downloading latest backup...",
+  );
 
   try {
     const api = createApiClient(config, options.dev);
-    const backup = await api.getLatestBackup();
+    const backup = options.backup
+      ? await api.getBackup(options.backup)
+      : await api.getLatestBackup();
 
     if (!backup) {
-      downloadSpinner.fail("No backups found");
-      logger.newline();
-      logger.info("Run `envii backup` first to create a backup.");
+      if (options.backup) {
+        downloadSpinner.fail(`Backup ${options.backup} not found`);
+        logger.newline();
+        logger.info("Run `envii list` to see the IDs of your backups.");
+      } else {
+        downloadSpinner.fail("No backups found");
+        logger.newline();
+        logger.info("Run `envii backup` first to create a backup.");
+      }
       process.exit(1);
     }
 
