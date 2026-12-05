@@ -8,6 +8,7 @@ import {
   buildNameMap,
   Project,
 } from "../core/scanner.js";
+import { buildRemoteMap, matchProject, MatchType } from "../core/match.js";
 import {
   deriveKey,
   decryptBackup,
@@ -122,29 +123,26 @@ export async function restoreCommand(options: RestoreOptions): Promise<void> {
     const cwd = process.cwd();
     const { projects: localProjects } = await scanDirectory(cwd);
     const fingerprintMap = buildFingerprintMap(localProjects);
+    const remoteMap = buildRemoteMap(localProjects);
     const nameMap = buildNameMap(localProjects);
 
-    // Match projects (fingerprint first, then fallback to name)
+    // Match projects (fingerprint, then normalised git remote, then name)
     const matched: Array<{
       backupProject: BackupBlob["projects"][0];
       localPath: string;
-      matchType: "fingerprint" | "name";
+      matchType: MatchType;
     }> = [];
     const unmatched: BackupBlob["projects"] = [];
 
     for (const project of blob.projects) {
-      // Try fingerprint match first
-      let localPath = fingerprintMap.get(project.fingerprint);
-      let matchType: "fingerprint" | "name" = "fingerprint";
+      const match = matchProject(project, {
+        fingerprintMap,
+        remoteMap,
+        nameMap,
+      });
 
-      // Fallback to name-based matching
-      if (!localPath) {
-        localPath = nameMap.get(project.name.toLowerCase());
-        matchType = "name";
-      }
-
-      if (localPath) {
-        matched.push({ backupProject: project, localPath, matchType });
+      if (match) {
+        matched.push({ backupProject: project, ...match });
       } else {
         unmatched.push(project);
       }
@@ -158,7 +156,12 @@ export async function restoreCommand(options: RestoreOptions): Promise<void> {
     if (matched.length > 0) {
       logger.newline();
       for (const { backupProject, localPath, matchType } of matched) {
-        const suffix = matchType === "name" ? chalk.dim(" (matched by name)") : "";
+        const suffix =
+          matchType === "name"
+            ? chalk.dim(" (matched by name)")
+            : matchType === "remote"
+              ? chalk.dim(" (matched by git remote)")
+              : "";
         logger.success(`${backupProject.name} → ${localPath}${suffix}`);
       }
     }
