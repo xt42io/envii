@@ -235,7 +235,7 @@ export function buildNameMap(projects: Project[]): Map<string, string> {
     // Use project name as key (lowercase for case-insensitive matching)
     map.set(project.name.toLowerCase(), project.path);
     // Also map folder name for additional matching
-    const folderName = project.path.split('/').pop()?.toLowerCase();
+    const folderName = path.basename(project.path).toLowerCase();
     if (folderName && !map.has(folderName)) {
       map.set(folderName, project.path);
     }
