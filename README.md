@@ -119,13 +119,14 @@ Options:
 Restore all .env files to their projects.
 
 ```bash
-envii restore [--dev] [--force]
+envii restore [--dev] [--force] [--backup <id>]
 ```
 
 Options:
 
 - `--dev` - Use local API
 - `--force` - Overwrite existing .env files
+- `--backup <id>` - Restore this backup instead of the latest one. `envii list` shows the IDs.
 
 ### `envii list`
 
@@ -256,6 +257,19 @@ Body:
 ### `GET /backup/latest`
 
 Get the latest backup.
+
+Headers:
+
+```
+Authorization: Bearer <vault_id>
+```
+
+### `GET /backup/:id`
+
+Get one backup of your vault by its ID (as shown by `envii list`). Returns the
+same response as `/backup/latest`. An ID that doesn't exist, or belongs to
+another vault, returns `404`; an ID that isn't of the form `bkp_` plus 16 hex
+characters returns `400`.
 
 Headers:
 

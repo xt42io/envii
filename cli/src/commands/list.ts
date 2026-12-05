@@ -127,6 +127,20 @@ export async function listCommand(options: ListOptions): Promise<void> {
 
     logger.log(`Total: ${chalk.bold(totalEnvFiles)} environment file${totalEnvFiles === 1 ? '' : 's'}`);
 
+    // Show backup IDs so older ones can be passed to `envii restore --backup`
+    const { backups, total } = await api.listBackups(10);
+    logger.newline();
+    logger.log(chalk.bold(`Backups (${backups.length} of ${total}):`));
+    logger.newline();
+    for (const b of backups) {
+      logger.log(
+        `  ${b.id}  ${new Date(b.createdAt).toLocaleString()}` +
+          chalk.dim(`  ${b.sizeBytes} bytes  device ${b.deviceId ?? 'unknown'}`)
+      );
+    }
+    logger.newline();
+    logger.dim('Restore an older one with: envii restore --backup <id>');
+
     if (options.dev) {
       logger.newline();
       logger.dim('(Using local development API)');

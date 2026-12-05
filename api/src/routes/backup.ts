@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from "uuid";
 import { authMiddleware } from "../middleware/auth.js";
 import {
   createBackup,
+  getBackupById,
   getLatestBackup,
   listBackups,
   logEvent,
@@ -117,6 +118,50 @@ backup.get("/latest", async (c) => {
     });
   } catch (error) {
     console.error("Error fetching latest backup:", error);
+    return c.json({ error: "Internal server error" }, 500);
+  }
+});
+
+/**
+ * GET /backup/:id
+ * Get a specific backup of the authenticated vault
+ */
+backup.get("/:id", async (c) => {
+  const vaultId = c.get("vaultId");
+  const id = c.req.param("id");
+
+  // IDs are generated as bkp_ + 16 hex characters (see POST /backup)
+  if (!/^bkp_[a-f0-9]{16}$/.test(id)) {
+    return c.json({ error: "Invalid backup ID" }, 400);
+  }
+
+  try {
+    const record = await getBackupById(id);
+
+    // A backup of another vault looks the same as a missing one
+    if (!record || record.vault_id !== vaultId) {
+      return c.json({ error: "Backup not found" }, 404);
+    }
+
+    // Convert Uint8Array to base64
+    const blobBase64 = Buffer.from(record.blob).toString("base64");
+
+    // Log event
+    await logEvent("backup.downloaded", {
+      vaultId,
+      backupId: record.id,
+      ipAddress: c.req.header("x-forwarded-for") || c.req.header("x-real-ip"),
+      userAgent: c.req.header("user-agent"),
+    });
+
+    return c.json({
+      id: record.id,
+      blob: blobBase64,
+      createdAt: record.created_at,
+      deviceId: record.device_id,
+    });
+  } catch (error) {
+    console.error("Error fetching backup:", error);
     return c.json({ error: "Internal server error" }, 500);
   }
 });
