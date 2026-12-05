@@ -3,17 +3,21 @@ import { loadConfig } from "../core/config.js";
 import { createApiClient } from "../core/api.js";
 import { scanDirectory, Project } from "../core/scanner.js";
 import {
+  decryptBackup,
   deriveKey,
   encryptBackup,
+  extractSaltFromBackup,
   getSizes,
   verifyRecoveryPhrase,
 } from "../core/crypto.js";
+import { findDroppedProjects } from "../core/backupDiff.js";
 import { logger } from "../utils/logger.js";
 import { formatBytes } from "../utils/fs.js";
-import { inputRecoveryPhrase } from "../utils/prompts.js";
+import { confirmDropProjects, inputRecoveryPhrase } from "../utils/prompts.js";
 
 interface BackupOptions {
   dev?: boolean;
+  force?: boolean;
 }
 
 interface BackupBlob {
@@ -32,6 +36,49 @@ interface BackupBlob {
       content: string;
     }[];
   }[];
+}
+
+/**
+ * Fetch and decrypt the latest backup. Returns null when there is none or it
+ * can't be read; the caller skips the check in that case.
+ */
+async function loadPreviousProjects(
+  api: ReturnType<typeof createApiClient>,
+  phrase: string,
+  key: Buffer,
+  salt: string,
+): Promise<BackupBlob["projects"] | null> {
+  const spinner = logger.spinner("Checking the latest backup...");
+
+  try {
+    const latest = await api.getLatestBackup();
+    if (!latest) {
+      spinner.stop();
+      logger.dim("No previous backup, nothing to compare.");
+      return null;
+    }
+
+    // Use the salt stored in that backup, as restore does
+    const previousSalt = extractSaltFromBackup(latest.blob);
+    const previousKey =
+      previousSalt === salt ? key : await deriveKey(phrase, previousSalt);
+    const previous = JSON.parse(
+      await decryptBackup(latest.blob, previousKey),
+    ) as BackupBlob;
+
+    if (!Array.isArray(previous.projects)) {
+      throw new Error("Unexpected backup contents");
+    }
+
+    spinner.stop();
+    return previous.projects;
+  } catch {
+    spinner.stop();
+    logger.dim(
+      "Could not read the latest backup, skipping the check for dropped projects.",
+    );
+    return null;
+  }
 }
 
 export async function backupCommand(options: BackupOptions): Promise<void> {
@@ -105,6 +152,47 @@ export async function backupCommand(options: BackupOptions): Promise<void> {
     return;
   }
 
+  // Warn if this backup would drop projects the latest backup has
+  const api = createApiClient(config, options.dev);
+  const previousProjects = await loadPreviousProjects(
+    api,
+    phrase,
+    key,
+    config.salt,
+  );
+  const dropped = previousProjects
+    ? findDroppedProjects(previousProjects, projects)
+    : [];
+
+  if (dropped.length > 0) {
+    logger.newline();
+    logger.warn(
+      `The latest backup has ${dropped.length} project${dropped.length === 1 ? "" : "s"} that this backup does not:`,
+    );
+    for (const project of dropped) {
+      logger.dim(`  - ${project.name} (${project.path})`);
+    }
+    logger.warn(
+      "Restore only uses the latest backup, so these projects can't be restored after this one.",
+    );
+
+    if (!options.force) {
+      if (!process.stdin.isTTY) {
+        logger.newline();
+        logger.error(
+          "Not uploading: no terminal to confirm. Run `envii backup --force` to upload anyway.",
+        );
+        process.exit(1);
+      }
+
+      logger.newline();
+      if (!(await confirmDropProjects())) {
+        logger.info("Backup cancelled. Nothing was uploaded.");
+        return;
+      }
+    }
+  }
+
   // Build backup blob
   const blob: BackupBlob = {
     version: 1,
@@ -135,7 +223,6 @@ export async function backupCommand(options: BackupOptions): Promise<void> {
     const encryptedBlob = await encryptBackup(jsonData, key, config.salt);
 
     // Upload to API
-    const api = createApiClient(config, options.dev);
     const result = await api.uploadBackup(encryptedBlob, config.deviceId);
 
     encryptSpinner.succeed("Backup complete");

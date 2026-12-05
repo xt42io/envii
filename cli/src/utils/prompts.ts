@@ -55,6 +55,18 @@ export async function confirmOverwrite(): Promise<boolean> {
   return confirmed;
 }
 
+export async function confirmDropProjects(): Promise<boolean> {
+  const { confirmed } = await inquirer.prompt([
+    {
+      type: 'confirm',
+      name: 'confirmed',
+      message: chalk.yellow('Upload this backup anyway?'),
+      default: false,
+    },
+  ]);
+  return confirmed;
+}
+
 export async function pressEnterToContinue(): Promise<void> {
   await inquirer.prompt([
     {

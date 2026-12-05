@@ -107,12 +107,18 @@ Options:
 Backup all .env files in the current directory tree.
 
 ```bash
-envii backup [--dev]
+envii backup [--dev] [--force]
 ```
 
 Options:
 
 - `--dev` - Use local API
+- `--force` - Upload without asking when the backup would drop projects
+
+Restore only uses the latest backup. Before uploading, `envii backup` compares
+it with the latest one and, if projects would be left out (for example, backing
+up `~/personal` after `~/work`), lists them and asks you to confirm. Without a
+terminal it stops unless you pass `--force`.
 
 ### `envii restore`
 
