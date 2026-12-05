@@ -57,7 +57,7 @@ export const logger = {
     }).start();
   },
 
-  projectItem: (name: string, envCount: number, git?: string | null) => {
+  projectItem: (name: string, envCount: number) => {
     const envText = envCount === 1 ? '1 env file' : `${envCount} env files`;
     console.log(chalk.green('✓'), chalk.bold(name), chalk.dim(`(${envText})`));
   },

@@ -1,7 +1,7 @@
 import * as fs from "fs/promises";
 import * as path from "path";
 import { v4 as uuidv4 } from "uuid";
-import { pathExists, isDirectory, readFileContent } from "../utils/fs.js";
+import { pathExists, readFileContent } from "../utils/fs.js";
 import {
   generateFingerprint,
   getProjectName,
