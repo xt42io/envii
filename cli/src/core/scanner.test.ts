@@ -28,11 +28,14 @@ describe("buildNameMap", () => {
   });
 
   it("does not let a folder name replace another project's name", () => {
-    const first = path.join(os.tmpdir(), "projects", "api");
-    const second = path.join(os.tmpdir(), "projects", "server");
+    // "api" is already the first project's name when the second project,
+    // whose folder is also called "api", is added.
+    const first = path.join(os.tmpdir(), "projects", "server");
+    const second = path.join(os.tmpdir(), "projects", "api");
 
-    const map = buildNameMap([project("web", first), project("api", second)]);
+    const map = buildNameMap([project("api", first), project("web", second)]);
 
-    expect(map.get("api")).toBe(second);
+    expect(map.get("api")).toBe(first);
+    expect(map.get("web")).toBe(second);
   });
 });
