@@ -24,6 +24,10 @@ program
   .command("backup")
   .description("Backup all .env files in the current directory tree")
   .option("--dev", "Use local API endpoint (http://localhost:4400)")
+  .option(
+    "--force",
+    "Upload without asking when the backup would drop projects from the previous one",
+  )
   .action(backupCommand);
 
 program
