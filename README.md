@@ -263,6 +263,19 @@ Headers:
 Authorization: Bearer <vault_id>
 ```
 
+### `GET /backup/:id`
+
+Get one backup of your vault by its ID (as shown by `envii list`). Returns the
+same response as `/backup/latest`. An ID that doesn't exist, or belongs to
+another vault, returns `404`; an ID that isn't of the form `bkp_` plus 16 hex
+characters returns `400`.
+
+Headers:
+
+```
+Authorization: Bearer <vault_id>
+```
+
 ### `GET /backups`
 
 List all backups (metadata only).

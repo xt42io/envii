@@ -36,6 +36,7 @@ async function main() {
         backup: {
           create: "POST /backup",
           latest: "GET /backup/latest",
+          get: "GET /backup/:id",
           list: "GET /backups",
         },
         admin: {
@@ -71,6 +72,7 @@ Endpoints:
   GET  /health         Health check
   POST /backup         Create backup
   GET  /backup/latest  Get latest backup
+  GET  /backup/:id     Get a backup by ID
   GET  /backups        List all backups
 `);
 
