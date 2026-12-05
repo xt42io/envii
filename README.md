@@ -23,25 +23,39 @@ Backup and restore `.env` files across machines using a cloud backend and recove
 
 ### Installation
 
+To use the published CLI:
+
+```bash
+npm install -g envii-cli
+```
+
+The published CLI talks to the hosted API (`https://api.envii.dev`), so you
+don't need to run the API yourself. The local API below is only for
+development, used with `--dev`.
+
+To develop locally:
+
 ```bash
 # Clone the repository
+git clone https://github.com/xt42io/envii.git
 cd envii
 
 # Install CLI dependencies
-cd envii-cli
+cd cli
 npm install
 npm run build
 npm link
 
-# Install API dependencies (in another terminal)
-cd envii-api
+# Install API dependencies
+cd ../api
 npm install
 ```
 
 ### Start the API Server (Development)
 
 ```bash
-cd envii-api
+# from the repo root (the envii folder)
+cd api
 npm run dev
 # Server runs on http://localhost:4400
 ```
@@ -143,19 +157,21 @@ Options:
 
 ```
 envii/
-├── envii-cli/           # CLI application
+├── cli/                 # CLI application
 │   ├── src/
 │   │   ├── commands/    # CLI commands
 │   │   ├── core/        # Core modules
 │   │   └── utils/       # Utility functions
 │   └── package.json
-├── envii-api/           # API server
+├── api/                 # API server
 │   ├── src/
 │   │   ├── routes/      # API routes
 │   │   ├── db/          # Database schema
 │   │   └── middleware/  # Auth middleware
 │   └── package.json
-└── spec.md              # Full specification
+└── web/                 # Landing page
+    ├── src/
+    └── package.json
 ```
 
 ## How It Works
@@ -330,7 +346,7 @@ Query params:
 
 Response:
 
-````json
+```json
 {
   "events": [
     {
@@ -346,47 +362,48 @@ Response:
   ],
   "total": 100
 }
+```
 
 ## Security
 
 ### What's Protected
 
-Server never sees recovery phrase
-Server never sees plaintext .env contents
-Server never sees encryption keys
-All backups encrypted with AES-256-GCM
-Each backup has unique IV
-Authentication tags prevent tampering
+- Server never sees recovery phrase
+- Server never sees plaintext .env contents
+- Server never sees encryption keys
+- All backups encrypted with AES-256-GCM
+- Each backup has unique IV
+- Authentication tags prevent tampering
 
 ### What's NOT Protected
 
-Client-side malware
-Recovery phrase compromise
-Physical access to unlocked device
+- Client-side malware
+- Recovery phrase compromise
+- Physical access to unlocked device
 
 ## Development
 
 ### Running Tests
 
 ```bash
-# CLI tests
-cd envii-cli
+# CLI tests (from the repo root)
+cd cli
 npm test
 
 # API tests
-cd envii-api
+cd ../api
 npm test
-````
+```
 
 ### Building for Production
 
 ```bash
-# Build CLI
-cd envii-cli
+# Build CLI (from the repo root)
+cd cli
 npm run build
 
 # Build API
-cd envii-api
+cd ../api
 npm run build
 ```
 
