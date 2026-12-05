@@ -256,7 +256,7 @@ export async function restoreCommand(options: RestoreOptions): Promise<void> {
         logger.info("Could not connect to the API server.");
         if (options.dev) {
           logger.dim(
-            "Make sure the local API is running: cd api && npm run dev",
+            "Make sure the local API is running: from your envii clone, cd api && npm run dev",
           );
         }
       }

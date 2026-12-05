@@ -29,6 +29,10 @@ To use the published CLI:
 npm install -g envii-cli
 ```
 
+The published CLI talks to the hosted API (`https://api.envii.dev`), so you
+don't need to run the API yourself. The local API below is only for
+development, used with `--dev`.
+
 To develop locally:
 
 ```bash
@@ -42,14 +46,15 @@ npm install
 npm run build
 npm link
 
-# Install API dependencies (in another terminal, from the repo root)
-cd api
+# Install API dependencies
+cd ../api
 npm install
 ```
 
 ### Start the API Server (Development)
 
 ```bash
+# from the repo root (the envii folder)
 cd api
 npm run dev
 # Server runs on http://localhost:4400
@@ -385,8 +390,8 @@ Response:
 cd cli
 npm test
 
-# API tests (from the repo root)
-cd api
+# API tests
+cd ../api
 npm test
 ```
 
@@ -397,8 +402,8 @@ npm test
 cd cli
 npm run build
 
-# Build API (from the repo root)
-cd api
+# Build API
+cd ../api
 npm run build
 ```
 
