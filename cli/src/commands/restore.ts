@@ -1,4 +1,3 @@
-import * as path from "path";
 import chalk from "chalk";
 import { loadConfig } from "../core/config.js";
 import { createApiClient } from "../core/api.js";
@@ -14,6 +13,7 @@ import {
   extractSaltFromBackup,
   verifyRecoveryPhrase,
 } from "../core/crypto.js";
+import { resolveRestorePath } from "../core/restorePath.js";
 import { logger } from "../utils/logger.js";
 import { pathExists, writeFileContent } from "../utils/fs.js";
 import { inputRecoveryPhrase } from "../utils/prompts.js";
@@ -193,8 +193,15 @@ export async function restoreCommand(options: RestoreOptions): Promise<void> {
 
     for (const { backupProject, localPath } of matched) {
       for (const envFile of backupProject.envs) {
-        const filePath = path.join(localPath, envFile.filename);
+        const filePath = resolveRestorePath(localPath, envFile.filename);
         const relativePath = `${backupProject.name}/${envFile.filename}`;
+
+        if (!filePath) {
+          logger.restoreItem(relativePath, "failed");
+          logger.dim("  Not written: unsafe file name in the backup");
+          stats.failed++;
+          continue;
+        }
 
         try {
           const exists = await pathExists(filePath);
