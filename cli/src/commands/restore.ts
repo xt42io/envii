@@ -6,7 +6,6 @@ import {
   scanDirectory,
   buildFingerprintMap,
   buildNameMap,
-  Project,
 } from "../core/scanner.js";
 import {
   deriveKey,
@@ -102,7 +101,7 @@ export async function restoreCommand(options: RestoreOptions): Promise<void> {
       const decrypted = await decryptBackup(backup.blob, key);
       blob = JSON.parse(decrypted) as BackupBlob;
       decryptSpinner.succeed("Decrypted successfully");
-    } catch (error) {
+    } catch {
       decryptSpinner.fail("Decryption failed");
       logger.newline();
       logger.error("Could not decrypt the backup. Wrong recovery phrase?");
@@ -207,7 +206,7 @@ export async function restoreCommand(options: RestoreOptions): Promise<void> {
             logger.restoreItem(relativePath, "restored");
             stats.restored++;
           }
-        } catch (error) {
+        } catch {
           logger.restoreItem(relativePath, "failed");
           stats.failed++;
         }

@@ -83,7 +83,7 @@ export async function listCommand(options: ListOptions): Promise<void> {
       const decrypted = await decryptBackup(backup.blob, key);
       blob = JSON.parse(decrypted) as BackupBlob;
       decryptSpinner.succeed('Decrypted successfully');
-    } catch (error) {
+    } catch {
       decryptSpinner.fail('Decryption failed');
       logger.newline();
       logger.error('Could not decrypt the backup. Wrong recovery phrase?');
